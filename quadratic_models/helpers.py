@@ -218,7 +218,7 @@ def calculate_metrics(clean_x, corrupted_x, t_corrupt, epsilon, detection_delay)
     recovery_time = np.where(abs(corrupted_x[t_corrupt+1+detection_delay:] - clean_x[t_corrupt+1+detection_delay:]) > epsilon)[0]
     if len(recovery_time) == 0:
         recovery_time = 0
-    elif recovery_time[-1] == NUM_TIMESTEPS - t_corrupt - 1 - detection_delay:
+    elif recovery_time[-1] == NUM_TIMESTEPS - t_corrupt - 1:
         recovery_time = None
     else:
         recovery_time = recovery_time[-1] + 1
@@ -260,7 +260,7 @@ def save_figure(fig, output_dir, relative_path):
     fig.savefig(path)
 
 def plot_excess_loss(ax, timesteps, loss, clean_loss, detection_delay, **plot_kwargs):
-    start = T_CORRUPTION + detection_delay
+    start = T_CORRUPTION + detection_delay + 1
     ax.plot(
         timesteps[:T_CORRUPTION + 1],
         loss[start:] - clean_loss[start:],

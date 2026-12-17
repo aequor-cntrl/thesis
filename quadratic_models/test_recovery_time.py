@@ -17,7 +17,7 @@ def recovery_time_for(excess_loss, detection_delay):
         T_CORRUPTION,
         epsilon,
         detection_delay,
-    )[2]
+    )[3]
 
 
 for detection_delay in DETECTION_DELAYS:

@@ -1,3 +1,4 @@
 latex/
 .venv/
 __pycache__/
+.agents

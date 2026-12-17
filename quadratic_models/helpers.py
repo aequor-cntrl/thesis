@@ -215,6 +215,9 @@ def adam_2d(x_0, y_0, alpha, beta_1, beta_2, t_corrupt, detection_delay, delta, 
 def calculate_metrics(clean_x, corrupted_x, t_corrupt, epsilon, detection_delay):
     peak_excess = max(corrupted_x[t_corrupt+1+detection_delay:] - clean_x[t_corrupt+1+detection_delay:])
     cumulative_excess = sum(corrupted_x[t_corrupt+1+detection_delay:] - clean_x[t_corrupt+1+detection_delay:])
+    excess = corrupted_x[t_corrupt+1+detection_delay:] - clean_x[t_corrupt+1+detection_delay:]
+    excess = [0 if x < 0 else x for x in excess]
+    positive_cumulative_excess = sum(excess)
     recovery_time = np.where(abs(corrupted_x[t_corrupt+1+detection_delay:] - clean_x[t_corrupt+1+detection_delay:]) > epsilon)[0]
     if len(recovery_time) == 0:
         recovery_time = 0
@@ -222,7 +225,7 @@ def calculate_metrics(clean_x, corrupted_x, t_corrupt, epsilon, detection_delay)
         recovery_time = None
     else:
         recovery_time = recovery_time[-1] + 1
-    return peak_excess, cumulative_excess, recovery_time
+    return peak_excess, cumulative_excess, positive_cumulative_excess, recovery_time
 
 def normalize_shapley(shap_df, method):
     if method == "raw" or shap_df["optimizer"][0] == "momentum_1d" or shap_df["optimizer"][0] == "momentum_2d":
@@ -262,7 +265,7 @@ def save_figure(fig, output_dir, relative_path):
 def plot_excess_loss(ax, timesteps, loss, clean_loss, detection_delay, **plot_kwargs):
     start = T_CORRUPTION + detection_delay + 1
     ax.plot(
-        timesteps[:T_CORRUPTION + 1],
+        timesteps[start:],
         loss[start:] - clean_loss[start:],
         **plot_kwargs,
     )
@@ -325,7 +328,7 @@ def results_frame(results, state_columns):
     return pd.DataFrame(rows)
 
 
-def make_metrics_grabber(results, key_suffix, metric="cumulative excess loss"):
+def make_metrics_grabber(results, key_suffix, metric="positive cumulative excess loss"):
     def grabber(input_matrix):
         values = []
         for row in input_matrix:
